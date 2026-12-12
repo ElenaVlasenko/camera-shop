@@ -66,7 +66,7 @@ function CartListItem({ camera, count, onItemDeleteClick }: Props): JSX.Element 
   };
 
   return (
-    <li className="basket-item">
+    <li className="basket-item" data-testid={`cart-item-${id}`}>
       <Link to={`${AppRoute.Cameras}/${id}`}>
         <div className="basket-item__img">
           <picture>
@@ -108,10 +108,10 @@ function CartListItem({ camera, count, onItemDeleteClick }: Props): JSX.Element 
             <use xlinkHref="#icon-arrow" />
           </svg>
         </button>
-        <label className="visually-hidden" htmlFor="counter1" />
+        <label className="visually-hidden" htmlFor={`counter-${id}`} />
         <input
           type="number"
-          id="counter1"
+          id={`counter-${id}`}
           onChange={handleCountInput}
           value={camerasCountInput}
           aria-label="количество товара"

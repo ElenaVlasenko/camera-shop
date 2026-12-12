@@ -57,7 +57,7 @@ function ModalReviewSuccess({ onCloseButtonClick, onContinueShoppingButtonClick 
   }, [setFocusedElementIndex, focusedRefIndex, closeButtonRef]);
 
   return (
-    <div className="modal is-active modal--narrow">
+    <div role="dialog" aria-modal="true" className="modal is-active modal--narrow">
       <div className="modal__wrapper">
         <div className="modal__overlay" onClick={onCloseButtonClick} />
         <div className="modal__content">

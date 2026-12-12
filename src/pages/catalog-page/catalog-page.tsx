@@ -6,7 +6,7 @@ import { Camera, Promo } from '../../types';
 import BannerSlider from '../../components/banner/banner-slider';
 import ModalCartAdding from '../../components/modal-cart-adding/modal-cart-adding';
 import ModalAddItemSuccess from '../../components/modal-add-item-success/modal-add-item-success';
-import { getIdsOf } from '../../test/utils';
+import { getIdsOf } from '../../utils';
 
 type Props = {
   promo: Promo[];

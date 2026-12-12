@@ -67,6 +67,7 @@ function CameraPage(camera: Props): JSX.Element {
   const isAllReviewsDisplayed = reviewsNumber <= displayedReviewsNumber;
   const navigate = useNavigate();
   const [isAddingToCartModalOpen, setIsAddingToCartModalOpen] = useState(false);
+  const [addingCamera, setAddingCamera] = useState<Camera>(camera);
   const [isModalAddItemSuccessOpen, setIsModalAddItemSuccessOpen] = useState(false);
   const [isModalAddReviewOpen, setIsModalAddReviewOpen] = useState(false);
   const [isModalAddReviewSuccessOpen, setIsModalAddReviewSuccessOpen] = useState(false);
@@ -77,7 +78,9 @@ function CameraPage(camera: Props): JSX.Element {
   }, [navigate, location.pathname]);
 
   useEffect(() => {
-    if (!(tabNames as string[]).includes(tabSearchParams)) {
+    if ((tabNames as string[]).includes(tabSearchParams)) {
+      setSelectedTab(tabSearchParams as Tab);
+    } else {
       setTabSearchParameter('tab', Tab.DESCRIPTION);
       setSelectedTab(Tab.DESCRIPTION);
     }
@@ -123,7 +126,8 @@ function CameraPage(camera: Props): JSX.Element {
     scrollToTop('smooth');
   };
 
-  const handleOpenIsAddingToCartModal = () => {
+  const handleOpenIsAddingToCartModal = (id = camera.id) => {
+    setAddingCamera(id === camera.id ? camera : similarCameras.find((item) => item.id === id) ?? camera);
     setIsAddingToCartModalOpen(true);
   };
 
@@ -145,7 +149,7 @@ function CameraPage(camera: Props): JSX.Element {
 
   const handleAddToCartButton = () => {
     if (camera) {
-      dispatch(addCameraToCart(camera));
+      dispatch(addCameraToCart(addingCamera));
     }
     setIsAddingToCartModalOpen(false);
     setIsModalAddItemSuccessOpen(true);
@@ -296,7 +300,7 @@ function CameraPage(camera: Props): JSX.Element {
           </div>
         </div>
         {isAddingToCartModalOpen ?
-          <ModalCartAdding camera={camera}
+          <ModalCartAdding camera={addingCamera}
             onCloseButtonClick={handleCloseModalCartAdding}
             onAddButtonClick={handleAddToCartButton}
           />

@@ -11,7 +11,17 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    include: ['**/*.{test,spec}.?(c|m)[jt]s?(x)'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.*', 'src/test/**', 'src/setupTests.ts'],
+      reporter: ['text', 'html', 'lcov', 'json-summary', 'json'],
+      thresholds: { lines: 50, statements: 50, functions: 50, branches: 80,
+        'src/utils.ts': { branches: 80 },
+        'src/store/order-slice.ts/order-slice.ts': { branches: 80 },
+      },
+    },
     setupFiles: ['./src/setupTests.ts'],
   },
 });

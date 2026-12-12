@@ -47,6 +47,9 @@ function SearchForm(): JSX.Element {
     };
 
     function handleTabKey(event: KeyboardEvent) {
+      if (!(event.target instanceof Element) || !event.target.closest('.form-search')) {
+        return;
+      }
       const isTabOrDownPressed = (event.key === KEYCODE_TAB || event.code === KEYCODE_TAB || event.code === KEYCODE_DOWN);
       const isUpPressed = (event.code === KEYCODE_UP);
       let newIndex = focusedCameraIndex;
@@ -77,7 +80,7 @@ function SearchForm(): JSX.Element {
       document.addEventListener('mousedown', closeSearchMenu);
     }
 
-    if (focusedCameraIndex) {
+    if (focusedCameraIndex !== null) {
       const item = document.getElementById(makeSearchListItemId(focusedCameraIndex));
       item?.focus();
     }

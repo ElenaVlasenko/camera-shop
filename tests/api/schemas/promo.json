@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name", "previewImg", "previewImg2x", "previewImgWebp", "previewImgWebp2x"],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImg": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImg2x": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImgWebp": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImgWebp2x": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

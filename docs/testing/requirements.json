@@ -1,0 +1,170 @@
+[
+  {
+    "id": "CAT-01",
+    "description": "Каталог и выбранная камера"
+  },
+  {
+    "id": "CAT-02",
+    "description": "Категории и сброс"
+  },
+  {
+    "id": "CAT-03",
+    "description": "Сортировка и reload"
+  },
+  {
+    "id": "CAT-04",
+    "description": "Пагинация"
+  },
+  {
+    "id": "CAT-05",
+    "description": "Фильтры по URL и история"
+  },
+  {
+    "id": "CAT-06",
+    "description": "Цена и пустая выдача"
+  },
+  {
+    "id": "CAT-07",
+    "description": "Неверный номер страницы"
+  },
+  {
+    "id": "SEARCH-01",
+    "description": "Подсказки и сброс"
+  },
+  {
+    "id": "SEARCH-02",
+    "description": "Клавиатура поиска"
+  },
+  {
+    "id": "NAV-01",
+    "description": "Неизвестный путь/id"
+  },
+  {
+    "id": "ERROR-01",
+    "description": "Ошибка загрузки"
+  },
+  {
+    "id": "CAM-01",
+    "description": "Карточка и вкладки"
+  },
+  {
+    "id": "REV-01",
+    "description": "Порядок/порции отзывов"
+  },
+  {
+    "id": "REV-02",
+    "description": "Отправка отзыва"
+  },
+  {
+    "id": "REV-03",
+    "description": "Границы валидации"
+  },
+  {
+    "id": "REV-04",
+    "description": "Обязательные поля и рейтинг"
+  },
+  {
+    "id": "REV-05",
+    "description": "Повтор после ошибки"
+  },
+  {
+    "id": "MODAL-01",
+    "description": "Escape и прокрутка"
+  },
+  {
+    "id": "CART-01",
+    "description": "Покупка с купоном"
+  },
+  {
+    "id": "CART-02",
+    "description": "Количество и сохранение"
+  },
+  {
+    "id": "CART-03",
+    "description": "Удаление/пустая корзина"
+  },
+  {
+    "id": "CART-04",
+    "description": "Неверный купон"
+  },
+  {
+    "id": "CART-05",
+    "description": "Повтор заказа"
+  },
+  {
+    "id": "CART-06",
+    "description": "Pending заказа"
+  },
+  {
+    "id": "CART-07",
+    "description": "Скидка без промотоваров"
+  },
+  {
+    "id": "CART-08",
+    "description": "Снятие старого купона"
+  },
+  {
+    "id": "CART-09",
+    "description": "Предел повторных добавлений"
+  },
+  {
+    "id": "DISCOUNT-01",
+    "description": "Границы количества"
+  },
+  {
+    "id": "DISCOUNT-02",
+    "description": "Границы цены"
+  },
+  {
+    "id": "API-01",
+    "description": "Реальный каталог"
+  },
+  {
+    "id": "API-02",
+    "description": "Реальное промо"
+  },
+  {
+    "id": "API-03",
+    "description": "Реальные похожие/отзывы"
+  },
+  {
+    "id": "PUBLISHED-01",
+    "description": "Опубликованный сайт"
+  },
+  {
+    "id": "PUBLISHED-02",
+    "description": "Прямые ссылки Pages"
+  },
+  {
+    "id": "REV-06",
+    "description": "Допустимые границы имени"
+  },
+  {
+    "id": "REV-07",
+    "description": "Допустимые границы текста"
+  },
+  {
+    "id": "REV-08",
+    "description": "Все значения рейтинга"
+  },
+  {
+    "id": "CART-10",
+    "description": "Повтор купона после ошибки"
+  },
+  {
+    "id": "CONTRACT-01",
+    "description": "Отклонение некорректного runtime-ответа"
+  },
+  {
+    "id": "NAV-02",
+    "description": "GitHub Pages SPA fallback"
+  },
+  {
+    "id": "CAM-02",
+    "description": "Покупка выбранного похожего товара"
+  },
+  {
+    "id": "CAM-03",
+    "description": "Переход на выбранный похожий товар"
+  }
+]
