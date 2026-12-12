@@ -47,7 +47,7 @@ export const generateReview = (params: Partial<Review> = {}): Review => {
 
   return ({
     id,
-    createAt: new Date().toISOString(),
+    createAt: '2026-01-01T12:00:00.000Z',
     cameraId,
     userName: generateUniqUserName(id),
     advantage: generateUniqAdvantage(id),

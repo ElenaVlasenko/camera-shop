@@ -33,6 +33,7 @@ npm run test:ui:published    # уже опубликованная версия 
 
 ```bash
 npm run test:coverage
+npm run test:unit:shuffle     # независимость от порядка сценариев
 npm run typecheck:tests
 npm run lint:tests
 npx playwright show-report playwright-report/ui

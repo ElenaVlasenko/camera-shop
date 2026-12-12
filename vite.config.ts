@@ -10,6 +10,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     globals: true,
+    allowOnly: false,
     environment: 'jsdom',
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
     coverage: {

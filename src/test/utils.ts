@@ -1,13 +1,20 @@
 import { screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+// A fixed seed makes generated unit-test data reproducible across local and CI runs.
+let randomSeed = 0x5eed;
+const nextRandom = () => {
+  randomSeed = (Math.imul(1664525, randomSeed) + 1013904223) >>> 0;
+  return randomSeed / 0x100000000;
+};
+
 type IntBetween = (n1: number, n2: number) => number;
 
 export const getIntBetween: IntBetween = (n1, n2) => {
   const max = Math.max(n1, n2);
   const min = Math.min(n1, n2);
 
-  return Math.floor(Math.random() * (max - min + 1) + min);
+  return Math.floor(nextRandom() * (max - min + 1) + min);
 };
 
 export const getRandomArrayElement = <T>(list: T[]) => list[getIntBetween(0, list.length - 1)];
