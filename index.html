@@ -5,6 +5,12 @@
   <title>Фотошоп</title>
   <meta charset="utf-8">
   <base href="/camera-shop/">
+  <script>
+    const redirect = new URLSearchParams(location.search).get('redirect');
+    if (redirect && redirect.startsWith('/camera-shop/') && !redirect.startsWith('//')) {
+      history.replaceState(null, '', redirect);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="description" content="Фотошоп — Интернет-магазин фото- и видеотехники">
@@ -16,7 +22,7 @@
   <meta name="msapplication-TileColor" content="#da532c">
   <meta name="theme-color" content="#ffffff">
   <link rel="stylesheet" href="css/style.css">
-  <script type="module" crossorigin src="/camera-shop/assets/index-DBC2ln8p.js"></script>
+  <script type="module" crossorigin src="/camera-shop/assets/index-CodLi4_5.js"></script>
   <link rel="stylesheet" crossorigin href="/camera-shop/assets/index-D1GYakj6.css">
 </head>
 

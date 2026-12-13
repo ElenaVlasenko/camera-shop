@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><title>Camera Shop</title>
+<script>
+  // GitHub Pages serves this document for BrowserRouter deep links.
+  const base = '/camera-shop/';
+  if (location.pathname.startsWith(base)) {
+    location.replace(base + '?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash));
+  }
+</script></head><body><p>Переход в <a href="/camera-shop/">Camera Shop</a>…</p></body></html>
