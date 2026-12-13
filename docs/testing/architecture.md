@@ -37,7 +37,7 @@ flowchart TD
 
 Проекты: ui (локальный), api (настоящие GET), published (развёрнутый сайт), demo (только явный запуск). Published smoke использует старые DOM-селекторы, поскольку развёрнутый код может ещё не содержать новые test id/aria. Он блокирует серверные записи. Preview и repeat используют отдельные каталоги отчётов.
 
-Диагностика: trace и видео на failure, screenshot, api-calls и browser-and-network-log в отчёте. Allure объединяется в финальной CI-job; history сохраняется для master. Локально Allure аккумулирует результаты; перед чистой контрольной серией удалите `allure-results`, предварительно сохранив нужную историю.
+Диагностика: trace и видео на failure, screenshot, api-calls и browser-and-network-log в отчёте. Allure объединяется в финальной CI-job; history сохраняется для master. Локально Allure аккумулирует результаты. При обновлении от 13.12.2026 прежние published-записи с вложениями сохранены в `artifacts/history/allure-before-pages-3ff73026/`, а текущая сводка использует проверку после deployment (2 passed). Исторические snapshots и текущий отчёт имеют разные назначения; перед чистой контрольной серией удалите `allure-results`, предварительно сохранив нужную историю.
 
 ## Метрики
 

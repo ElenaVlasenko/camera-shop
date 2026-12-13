@@ -1,6 +1,6 @@
 # Матрица требований
 
-Источник выбранных требований: final_task.md, prompt.md и фактические функции магазина. Метки id входят в названия тестов. Результаты не зафиксированы навечно в таблице: их вычисляет metrics.mjs из предоставленных отчётов.
+Источник выбранных требований: final_task.md, prompt.md и фактические функции магазина. Метки id входят в названия тестов. Результаты вычисляет metrics.mjs из предоставленных отчётов. После публикации 13.12.2026 и успешных PUBLISHED-01/PUBLISHED-02 подтверждены **42/42 выбранных требований (100%)** по совокупности датированных прогонов. [Результаты](results.md), [проверяемая сводка](evidence/verification-summary.json). Это не новый полный прогон всех тестов и не покрытие всего возможного объёма магазина.
 
 | ID | Требование | Автоматическая проверка | Уровень/режим |
 | --- | --- | --- | --- |
@@ -44,7 +44,6 @@
 | <a id="cart-10"></a>CART-10 | Повтор купона после ошибки | [tests/specs/ui/cart.spec.ts](../../tests/specs/ui/cart.spec.ts) | browser + mock API |
 | <a id="contract-01"></a>CONTRACT-01 | Отклонение некорректного runtime-ответа | [tests/specs/api/schema-validation.spec.ts](../../tests/specs/api/schema-validation.spec.ts) | schema (offline) |
 | <a id="nav-02"></a>NAV-02 | GitHub Pages SPA fallback | [tests/specs/ui/pages-fallback.spec.ts](../../tests/specs/ui/pages-fallback.spec.ts) | browser + mock API |
-
 | <a id="cam-02"></a>CAM-02 | Покупка выбранного похожего товара | [camera.spec.ts](../../tests/specs/ui/camera.spec.ts) | browser + mock API |
 | <a id="cam-03"></a>CAM-03 | Переход на похожий товар | [camera.spec.ts](../../tests/specs/ui/camera.spec.ts) | browser + mock API |
 

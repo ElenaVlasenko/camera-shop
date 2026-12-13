@@ -1,0 +1,120 @@
+{
+  "updatedAt": "2026-12-13T11:10:39.811Z",
+  "deployment": {
+    "site": "https://elenavlasenko.github.io/camera-shop/",
+    "sourceBranch": "feat/final-testing",
+    "sourceCommit": "ad200db7a6f00fa5ea688c2c662c989a6c73bcdd",
+    "pagesBranch": "gh-pages",
+    "pagesCommit": "3ff73026b39ff75190a9d4bfc0d7837f474dedfd",
+    "workflowRun": "https://github.com/ElenaVlasenko/camera-shop/actions/runs/49101931569",
+    "conclusion": "success",
+    "completedAt": "2026-12-13T11:07:40Z",
+    "javascriptAsset": "/camera-shop/assets/index-CodLi4_5.js"
+  },
+  "suites": {
+    "unit": {
+      "status": "passed",
+      "passed": 101,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 4363.311767578125,
+      "startedAt": "2026-12-12T18:31:38.303000Z",
+      "source": "artifacts/unit/results.json"
+    },
+    "ui": {
+      "status": "passed",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 35888.202,
+      "startedAt": "2026-12-12T18:22:52.787Z",
+      "source": "artifacts/ui/results.json"
+    },
+    "api": {
+      "status": "passed",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 1124.234,
+      "startedAt": "2026-12-12T18:22:52.613Z",
+      "source": "artifacts/api/results.json"
+    },
+    "published": {
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 2554.379,
+      "startedAt": "2026-12-13T11:08:19.741Z",
+      "source": "artifacts/published/results.json"
+    },
+    "preview": {
+      "status": "passed",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 4662.41,
+      "startedAt": "2026-12-13T11:06:27.705Z",
+      "source": "artifacts/preview/results.json"
+    },
+    "repeat": {
+      "status": "passed",
+      "passed": 168,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 104218.069,
+      "startedAt": "2026-12-12T18:23:38.343Z",
+      "source": "artifacts/repeat/results.json"
+    }
+  },
+  "coverage": {
+    "lines": 51.4,
+    "branches": 84.36,
+    "functions": 52.23,
+    "statements": 51.4
+  },
+  "requirements": {
+    "selected": 42,
+    "implemented": 42,
+    "verified": 42,
+    "verifiedRatio": 1
+  },
+  "metricsRunId": "local-2026-12-13T11-10-39-811Z",
+  "note": "Combined latest available evidence. Publication smoke and preview were run on 2026-12-13; other suites retain their recorded dates. This is not a new full test run.",
+  "allure": {
+    "failed": 0,
+    "broken": 0,
+    "skipped": 0,
+    "passed": 231,
+    "unknown": 0,
+    "total": 231,
+    "source": "allure-report/widgets/summary.json",
+    "note": "Multiple modes and repetitions; not unique scenarios. Pre-deployment published records archived separately."
+  },
+  "publishedChecks": [
+    {
+      "name": "PUBLISHED-01 @smoke Опубликованный каталог, камера и локальная корзина",
+      "project": "published",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 1848
+        }
+      ]
+    },
+    {
+      "name": "PUBLISHED-02 Прямые ссылки и reload вложенных маршрутов",
+      "project": "published",
+      "outcome": "expected",
+      "attempts": [
+        {
+          "status": "passed",
+          "retry": 0,
+          "durationMs": 1101
+        }
+      ]
+    }
+  ]
+}
