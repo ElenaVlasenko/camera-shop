@@ -1,0 +1,162 @@
+[
+  {
+    "id": "CAT-01",
+    "description": "Каталог и карточка камеры",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Smoke"
+  },
+  {
+    "id": "CAT-02",
+    "description": "Категория «Видеокамера»",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "Medium",
+    "type": "Параметризованный"
+  },
+  {
+    "id": "CAT-06",
+    "description": "Категория «Фотоаппарат»",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "Medium",
+    "type": "Параметризованный"
+  },
+  {
+    "id": "CAT-03",
+    "description": "Сортировка по убыванию цены",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "Medium",
+    "type": "Позитивный"
+  },
+  {
+    "id": "CAT-05",
+    "description": "Диапазон цен из URL",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Регрессионный"
+  },
+  {
+    "id": "SEARCH-01",
+    "description": "Поисковая подсказка",
+    "file": "tests/specs/ui/catalog.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Позитивный"
+  },
+  {
+    "id": "CAM-01",
+    "description": "Вкладки камеры",
+    "file": "tests/specs/ui/camera.spec.ts",
+    "project": "ui",
+    "priority": "Medium",
+    "type": "Позитивный"
+  },
+  {
+    "id": "CAM-02",
+    "description": "Выбор похожей камеры",
+    "file": "tests/specs/ui/camera.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Регрессионный"
+  },
+  {
+    "id": "REV-02",
+    "description": "Отправка отзыва",
+    "file": "tests/specs/ui/camera.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Smoke"
+  },
+  {
+    "id": "REV-04",
+    "description": "Пустой отзыв",
+    "file": "tests/specs/ui/camera.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Негативный"
+  },
+  {
+    "id": "CART-01",
+    "description": "Заказ с купоном",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Smoke"
+  },
+  {
+    "id": "CART-02",
+    "description": "Количество товара 0 → 1",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Параметризованный"
+  },
+  {
+    "id": "CART-06",
+    "description": "Количество товара 3 → 3",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Параметризованный"
+  },
+  {
+    "id": "CART-07",
+    "description": "Количество товара 10 → 9",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Параметризованный"
+  },
+  {
+    "id": "CART-03",
+    "description": "Удаление товара",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Позитивный"
+  },
+  {
+    "id": "CART-05",
+    "description": "Ошибка оформления заказа",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Негативный"
+  },
+  {
+    "id": "CART-08",
+    "description": "Отмена скидки",
+    "file": "tests/specs/ui/cart.spec.ts",
+    "project": "ui",
+    "priority": "High",
+    "type": "Регрессионный"
+  },
+  {
+    "id": "API-01",
+    "description": "Контракт каталога",
+    "file": "tests/specs/api/contracts.spec.ts",
+    "project": "api",
+    "priority": "High",
+    "type": "Контракт"
+  },
+  {
+    "id": "PUBLISHED-01",
+    "description": "Добавление товара на GitHub Pages",
+    "file": "tests/specs/smoke/published.spec.ts",
+    "project": "published",
+    "priority": "High",
+    "type": "Smoke"
+  },
+  {
+    "id": "PUBLISHED-02",
+    "description": "Прямой вход в корзину",
+    "file": "tests/specs/smoke/published.spec.ts",
+    "project": "published",
+    "priority": "High",
+    "type": "Регрессионный"
+  }
+]

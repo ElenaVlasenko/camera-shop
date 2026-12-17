@@ -69,7 +69,7 @@ function ModalCartDelete({ camera, onDeleteButtonClick, onCloseButtonClick, onCo
   const { name, previewImg, vendorCode, level, type, previewImg2x, previewImgWebp, previewImgWebp2x } = camera;
 
   return (
-    <div className="modal is-active">
+    <div role="dialog" aria-modal="true" className="modal is-active">
       <div className="modal__wrapper">
         <div className="modal__overlay" onClick={onCloseButtonClick} />
         <div className="modal__content">

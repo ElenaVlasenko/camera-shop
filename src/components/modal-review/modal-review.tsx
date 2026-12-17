@@ -134,12 +134,13 @@ function ModalReview({ onCloseButtonClick, cameraId }: Props): JSX.Element | nul
   return (
     <>
       {reviewRequestStatus === REQUEST_STATUS.IN_PROGRESS ? <BlockUI /> : null}
-      <div className="modal is-active">
+      <div role="dialog" aria-modal="true" className="modal is-active">
         <div className="modal__wrapper">
           <div className="modal__overlay" onClick={onCloseButtonClick} />
           <div className="modal__content">
             <p className="title title--h4">Оставить отзыв</p>
             <div className="form-review">
+              {reviewRequestStatus === REQUEST_STATUS.FAILED ? <p role="alert">Не удалось отправить отзыв. Повторите попытку.</p> : null}
               <form onSubmit={(evt) => {
                 if (Number.isNaN(rating)) {
                   setRating(0);

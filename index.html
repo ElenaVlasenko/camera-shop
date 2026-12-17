@@ -5,6 +5,12 @@
   <title>Фотошоп</title>
   <meta charset="utf-8">
   <base href="%BASE_URL%">
+  <script>
+    const redirect = new URLSearchParams(location.search).get('redirect');
+    if (redirect && redirect.startsWith('/camera-shop/') && !redirect.startsWith('//')) {
+      history.replaceState(null, '', redirect);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
   <meta name="description" content="Фотошоп — Интернет-магазин фото- и видеотехники">

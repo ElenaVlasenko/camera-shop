@@ -2,7 +2,7 @@ import { buildCreateSlice, asyncThunkCreator } from '@reduxjs/toolkit';
 import { Camera, CameraCounts } from '../../types';
 import { OrderApi } from '../../api/order-api';
 import { BAD_REQUEST_ERROR_CODE, REQUEST_STATUS, RequestStatus } from '../../const';
-import { getIdsOf } from '../../test/utils';
+import { getIdsOf } from '../../utils';
 import { CouponApi } from '../../api/coupon-api';
 
 export type OrderState = {
@@ -12,6 +12,7 @@ export type OrderState = {
   couponRequestStatus: null | RequestStatus;
   errorMessage: null | string;
   couponDiscount: number;
+  acceptedCoupon: string | null;
   isCouponValid: boolean | null;
 }
 
@@ -28,6 +29,7 @@ export const defaultState: OrderState = {
   couponRequestStatus: null,
   errorMessage: null,
   couponDiscount: 0,
+  acceptedCoupon: null,
   isCouponValid: null
 };
 
@@ -89,6 +91,10 @@ export const makeOrderSlice = (initialState = getInitialState()) => createSliceW
           localStorage.removeItem(LOCAL_STORAGE_KEY);
           state.isCouponValid = null;
           state.couponRequestStatus = null;
+          state.acceptedCoupon = null;
+          state.couponDiscount = 0;
+          state.acceptedCoupon = null;
+          state.isCouponValid = null;
         },
       }
     ),
@@ -99,6 +105,8 @@ export const makeOrderSlice = (initialState = getInitialState()) => createSliceW
         pending: (state) => {
           state.couponRequestStatus = REQUEST_STATUS.IN_PROGRESS;
           state.couponDiscount = 0;
+          state.acceptedCoupon = null;
+          state.isCouponValid = null;
         },
         rejected: (state, action) => {
           state.couponRequestStatus = REQUEST_STATUS.FAILED;
@@ -111,6 +119,7 @@ export const makeOrderSlice = (initialState = getInitialState()) => createSliceW
           state.couponRequestStatus = REQUEST_STATUS.SUCCESS;
           state.couponDiscount = action.payload;
           state.isCouponValid = true;
+          state.acceptedCoupon = action.meta.arg;
         },
       }
     ),
@@ -123,7 +132,7 @@ export const makeOrderSlice = (initialState = getInitialState()) => createSliceW
         state.cameras = [...state.cameras, camera];
       }
 
-      state.camerasCounts[camera.id] = currentCount + 1;
+      state.camerasCounts[camera.id] = Math.min(currentCount + 1, 9);
       saveCartToLocalStorage(state);
     }),
 

@@ -1,6 +1,6 @@
 import axios, { AxiosInstance } from 'axios';
 
-const BACKEND_URL = 'https://camera-shop.accelerator.htmlacademy.pro';
+const BACKEND_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined) || 'https://camera-shop.accelerator.htmlacademy.pro';
 
 const REQUEST_TIMEOUT = 5000;
 

@@ -49,7 +49,7 @@ function CameraListItem({ camera, onBuyButtonClick, inCart }: Props): JSX.Elemen
   const { id, name, previewImg, previewImg2x, previewImgWebp, previewImgWebp2x, price, rating, reviewCount } = camera;
 
   return (
-    <div className="product-card">
+    <div className="product-card" data-testid={`camera-card-${id}`}>
       <div className="product-card__img">
         <picture>
           <source

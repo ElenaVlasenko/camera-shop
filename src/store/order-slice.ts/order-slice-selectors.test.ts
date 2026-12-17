@@ -3,7 +3,7 @@ import { makeList } from '../../test/utils';
 import { defaultState, OrderState, selectCartCameras, selectCamerasCounts } from './order-slice';
 
 
-describe.only('Order slice selectors tests', () => {
+describe('Order slice selectors tests', () => {
   it('selectCameras returns state.cameras', () => {
     const cameras = makeList(3, () => generateCamera());
     const state: OrderState = { ...defaultState, cameras };

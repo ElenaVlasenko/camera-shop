@@ -18,7 +18,7 @@ export type Camera = {
 }
 
 export type Review = {
-  id: number;
+  id: number | string;
   createAt: string;
   cameraId: number;
   userName: string;
