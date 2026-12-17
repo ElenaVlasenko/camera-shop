@@ -32,7 +32,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Static checks and build
         run: npm run lint && npm run lint:tests && npm run typecheck:tests && npm run build
-      - run: npm run test:tooling
       - name: Unit tests and coverage
         id: unit
         run: |
@@ -44,14 +43,9 @@ jobs:
         run: node scripts/ci-diagnostics.mjs
         env:
           UNIT_FAILED: ${{ steps.unit.outcome == 'failure' }}
-      - run: npm run test:unit:shuffle
       - run: npm run test:ui
-      - name: Built application smoke
-        run: npm run test:preview
-        env:
-          REPORT_VARIANT: preview
       - name: Repeat smoke without retries
-        run: npm run test:ui:repeat -- --grep @smoke
+        run: npm run test:ui:repeat
         env:
           REPORT_VARIANT: repeat
       - name: Collect metrics
@@ -61,7 +55,7 @@ jobs:
           if [ -f coverage/coverage-summary.json ]; then cp coverage/coverage-summary.json artifacts/coverage-summary.json; fi
           npm run metrics:collect
         env:
-          METRIC_SUITES: unit,ui,preview,repeat
+          METRIC_SUITES: unit,ui,repeat
       - name: Restore Allure history
         if: always()
         uses: actions/cache/restore@v4

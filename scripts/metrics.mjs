@@ -10,7 +10,7 @@ async function read(file) {
     throw error;
   }
 }
-const targets = (process.env.METRIC_SUITES || 'unit,ui,api,published,preview,repeat').split(',');
+const targets = (process.env.METRIC_SUITES || 'unit,ui,api,published,repeat').split(',');
 const suites = {};
 for (const target of targets) {
   const report = await read(`artifacts/${target}/results.json`);
@@ -43,7 +43,7 @@ async function sourceTree(dir) {
 }
 const source = (await sourceTree('tests/specs')) + (await sourceTree('src'));
 const items = definitions.map((item) => {
-  const matches = evidence.filter((test) => test.title.includes(item.id));
+  const matches = (suites[item.project]?.tests || []).filter((test) => test.title.includes(item.id));
   return {
     ...item,
     implemented: source.includes(item.id),

@@ -1,39 +1,32 @@
-# Camera Shop: итоговый проект по автоматизированному тестированию
+# Camera Shop: автоматизированное тестирование
 
-React/TypeScript-магазин фототехники с каталогом, фильтрами, отзывами и корзиной.
-Репозиторий: https://github.com/ElenaVlasenko/camera-shop
-Опубликованное приложение: https://elenavlasenko.github.io/camera-shop/
+React/TypeScript-магазин фототехники. Основной набор итогового проекта содержит **20 Playwright-тестов**: 17 UI, 1 API и 2 published. Две таблицы параметров дают 5 из этих 20 результатов. Существующий Vitest unit/component-слой приложения сохранён отдельно.
 
 ## Установка
 
-Node.js 24 LTS (см. `.nvmrc`), npm, Java 21 для Allure 2. Docker Compose нужен только для мониторинга.
+Node 24 по `.nvmrc`, npm, Chromium. Для Allure CLI нужна Java 21; Docker Compose требуется только для мониторинга.
 
 ```bash
 nvm use
 npm ci
 npx playwright install --with-deps chromium
-npm run start
 ```
 
-Приложение использует base `/camera-shop/`. Адрес Vite по умолчанию: `http://localhost:5173/camera-shop/`.
-Playwright сам запускает отдельный сервер на `127.0.0.1:5185`; не занимайте этот порт другим процессом.
+Для ручного открытия приложения: `npm run start`, адрес `http://localhost:5173/camera-shop/`. Playwright сам запускает отдельный сервер на порту 5185. Не запускайте несколько локальных UI-процессов одновременно.
 
-## Проверка качества
+## Проверки
 
-```bash
-npm run verify              # lint, типы, build, tooling, unit + coverage, локальный UI
-npm run test:ui:smoke        # критический путь
-npm run test:ui:repeat       # весь UI-набор 3 раза, retries=0
-npm run test:preview         # smoke production-сборки
-npm run test:api             # настоящие GET и JSON Schema; без серверных записей
-npm run test:ui:published    # уже опубликованная версия GitHub Pages
-```
-
-Локальные UI-тесты перехватывают API до загрузки приложения, изолируют данные и проверяют реальные действия браузера. Ошибки API моделируются явно. Настоящие API-тесты выполняют только чтение; UI smoke опубликованного сайта блокирует записи заказов и отзывов. Тесты опубликованной версии могут выявить дефект, уже исправленный в локальной ветке, до её deployment. Это отображается как падение, без `skip` или скрытия статуса.
+| Команда | Назначение |
+| --- | --- |
+| `npm run verify` | Lint, типы, build, unit/coverage и 17 UI-тестов |
+| `npm run test:api` | Контракт GET /cameras через Ajv |
+| `npm run test:ui:published` | 2 проверки опубликованного сайта |
+| `npm run test:ui:smoke` | 3 критических локальных UI-сценария |
+| `npm run test:ui:repeat` | Три локальных smoke-сценария три раза, retries=0 |
+| `npm run test:coverage` | Сохранённые unit/component-тесты и V8 coverage |
 
 ```bash
-npm run test:coverage
-npm run test:unit:shuffle     # независимость от порядка сценариев
+node node_modules/@playwright/test/cli.js test -c tests/playwright.config.ts --list --reporter=list
 npm run typecheck:tests
 npm run lint:tests
 npx playwright show-report playwright-report/ui
@@ -41,70 +34,54 @@ npm run report:allure
 npx allure open allure-report
 ```
 
-Отчёты: `artifacts/{unit,ui,api,published,preview,repeat}/results.json`, JUnit для Playwright, `coverage/index.html`, `allure-report/index.html`. Скриншот, trace, видео при падении: `test-results/<режим>/`; сетевой и консольный журнал вкладывается во все браузерные результаты. Не коммитьте генерируемые отчёты.
+Для полного прогона последовательно выполните `npm run verify`, `npm run test:integration` и `npm run test:ui:repeat`. Перед новым полным прогоном перенесите предыдущий `allure-results` в отдельную папку, чтобы не смешать результаты. Затем выполните `npm run report:allure`. Повторы сохраняются отдельно в `artifacts/repeat/`.
 
-Управляемый пример диагностики, намеренно завершающийся кодом 1:
+UI работает с фиксированными данными и отдельным mock API для каждого теста. Проверяется интерфейс и тело исходящих запросов. API выполняет настоящие GET; опубликованный сайт проверяется без локальных моков. Записи заказов и отзывов на внешнем сервере не выполняются.
 
-```bash
-ALLURE_RESULTS_DIR=artifacts/demo/allure-results npm run test:diagnostics
-npx playwright show-report playwright-report/demo
-npx allure generate artifacts/demo/allure-results --clean -o artifacts/demo/allure-report
-```
+## Отчёты и окружения
 
-Демо использует отдельный порт 5190. Этот проект не входит в `verify` и не подменяет реальные ошибки. После запуска откройте trace из HTML-отчёта; там виден контролируемый GET `/cameras` → 500 и неправильное ожидание заголовка.
-
-## Окружения
+Результаты: `artifacts/{unit,ui,api,published,repeat}/results.json`; Playwright HTML и JUnit; `coverage/index.html`; `allure-report/index.html`. При падении — screenshot, trace, video в test-results. UI прикладывает api-calls, API — реальные ответы. Метаданные Allure задаёт tests/fixtures.ts. Генерируемые отчёты исключены из Git.
 
 | Переменная | Назначение |
 | --- | --- |
-| `BASE_URL` | UI для текущего Playwright-режима; обязательный завершающий `/`, включая `/camera-shop/` |
-| `API_BASE_URL` | Адрес прямых GET API-тестов |
-| `VITE_API_BASE_URL` | Адрес API приложения, читается Vite при запуске/сборке; по умолчанию сервер HTML Academy |
-| `REPORT_VARIANT` | Отдельный каталог отчёта, чтобы preview/repeat не затирали полный UI |
-| `METRIC_SUITES` | Список отчётов для импорта метрик; по умолчанию unit,ui,api,published,preview,repeat |
-| `PUSHGATEWAY_URL` | По умолчанию `http://127.0.0.1:19091` |
-
-Команды из `scripts/` запускайте из корня проекта. Не запускайте несколько локальных Playwright-процессов одновременно: они используют один порт. `test` теперь однократно запускает Vitest и падает при отсутствии тестов.
-
-## Метрики и Grafana
-
-```bash
-docker compose -f monitoring/compose.yml up -d
-METRIC_SUITES=unit,ui,api,published,preview,repeat npm run metrics:collect
-npm run metrics:import
-```
-
-Откройте http://127.0.0.1:13000/d/camera-shop — dashboard provisioned автоматически, доступен локально без входа. Prometheus: http://127.0.0.1:19090, Pushgateway: http://127.0.0.1:19091. Сервисы слушают только loopback.
-
-Для результатов CI скачайте `combined-metrics`, затем `npm run metrics:import -- /путь/к/metrics.json`. Импорт использует PUT фиксированной группы: повторный импорт не дублирует данные. Prometheus сохраняет историю scrape в volume; Pushgateway хранит последнее состояние. История JSON сохраняется в `artifacts/history/`. Актуальный snapshot после публикации содержит published passed=2/failed=0 и 42/42 подтверждённых требований; предыдущие snapshots сохраняют результаты до deployment. Отчёт без выполненного набора помечается `missing`, а не «0 ошибок».
-
-```bash
-docker compose -f monitoring/compose.yml down
-```
-
-`down` сохраняет volume Prometheus. В CI не выполняется отправка на localhost вашего компьютера: используются скачиваемые артефакты.
+| BASE_URL | Адрес UI с завершающим `/`, включая `/camera-shop/` |
+| API_BASE_URL | Настоящий API для прямых GET |
+| VITE_API_BASE_URL | API приложения и адрес перехвата моков |
+| REPORT_VARIANT | Отдельный каталог отчёта для отдельного запуска |
+| METRIC_SUITES | Источники метрик, по умолчанию unit,ui,api,published,repeat |
+| ALLURE_RESULTS_DIR | Каталог сырых результатов Allure |
+| PUSHGATEWAY_URL | По умолчанию http://127.0.0.1:19091 |
 
 ## CI и публикация
 
-Исправленная версия из `feat/final-testing@ad200db` опубликована **13.12.2026** в `gh-pages@3ff73026`: [успешный deployment](https://github.com/ElenaVlasenko/camera-shop/actions/runs/49101931569). После публикации `npm run test:ui:published` завершился **2 passed, 0 failed, 0 skipped**; прямые ссылки и перезагрузка корзины работают. По совокупности контрольной серии и этой проверки подтверждены **42/42 выбранных требований**. Даты каждого набора и ограничения — в [результатах](docs/testing/results.md).
+`.github/workflows/quality.yml` запускает локальные проверки, отдельную job настоящего API и опциональный published при workflow_dispatch с published=true. Отчёты сохраняются при падениях; итоговая job объединяет Allure и метрики. Обязательной проверкой PR рекомендуется назначить quality.
 
-`.github/workflows/quality.yml`: локальные обязательные проверки, отдельная job чтения настоящего API, опциональный published smoke при ручном запуске, итоговые метрики и объединённый Allure. Артефакты выгружаются также при падениях. Обязательной проверкой PR рекомендуется назначить `quality`; внешнюю доступность API видно в отдельной job `api`.
+Workflow качества сам не публикует приложение. `npm run deploy` собирает и отправляет сайт в gh-pages; после публикации отдельно выполняется published smoke. Re-run jobs повторяет исходный commit выбранного запуска. Прямые ссылки GitHub Pages восстанавливаются через public/404.html и History API; первый HTTP-ответ может иметь статус 404.
 
-Основная ветка репозитория — `master`, опубликованная сборка находится в `gh-pages`; существующий `npm run deploy` использует `gh-pages`. Workflow проверки качества сам не меняет опубликованный сайт. Для публикации проверенной версии используйте существующую команду `npm run deploy` из нужного checkout. После публикации выполните `npm run test:ui:published` и свяжите deployment с проверенным исходным commit. Условный CI-job published запускается отдельно через workflow_dispatch с `published=true`; локальную проверку не следует приписывать CI, в котором этот job был skipped.
+## Grafana и метрики
 
-Re-run jobs повторяет commit исходного CI-прогона: он не подхватывает новые исправления и не обновляет сайт.
+```bash
+docker compose -f monitoring/compose.yml up -d
+npm run metrics:collect
+npm run metrics:import
+```
 
-Для вложенных ссылок GitHub Pages опубликован `public/404.html`, возвращающий браузер на корень и восстанавливающий путь через History API до загрузки React. Первый ответ статического хоста всё ещё 404; итоговый UI работает после перенаправления. Без JavaScript fallback не выполняется.
+Grafana: http://127.0.0.1:13000/d/camera-shop. Prometheus: http://127.0.0.1:19090. Pushgateway: http://127.0.0.1:19091. Dashboard и datasource создаются автоматически. Для результатов CI скачайте combined-metrics и выполните `npm run metrics:import -- /путь/к/metrics.json`.
 
-## Материалы защиты
+Missing-отчёт не считается успешным. 20/20 относится к выбранному Playwright-набору, coverage — к unit/component. История JSON находится в artifacts/history; PUT заменяет фиксированную группу Pushgateway. Prometheus сохраняет историю в volume; `docker compose -f monitoring/compose.yml down` volume не удаляет.
 
-- [Фактические результаты](docs/testing/results.md)
-- [Тест-план и ограничения](docs/testing/test-plan.md)
-- [Тест-кейсы](docs/testing/test-cases.md)
-- [Матрица требований](docs/testing/requirements-matrix.md)
-- [Архитектура и паттерны](docs/testing/architecture.md)
+## Документация
+
+Структура адаптирована по курсовой работе «Тестовая документация Restful Booker»; содержание относится только к Camera Shop.
+
+- [Тест-план](docs/testing/test-plan.md)
+- [Чек-лист и матрица](docs/testing/requirements-matrix.md)
+- [20 подробных тест-кейсов](docs/testing/test-cases.md)
 - [Баг-репорты](docs/testing/bugs.md)
-- [Текст слайдов и заметки на 10 минут](docs/testing/presentation.md)
-- [Сценарий демонстрации на 10 минут](docs/testing/defense.md)
+- [Архитектура](docs/testing/architecture.md)
+- [Фактические результаты](docs/testing/results.md)
+- [Презентация](docs/testing/presentation.md)
+- [Сценарий демонстрации](docs/testing/defense.md)
+- [Защита на 20 минут — текст выступления, демонстрация и ответы на вопросы](docs/testing/defense-20-min.md)
 
-Источники по инструментам: [Playwright](https://playwright.dev/docs/test-configuration), [Vitest 2 coverage](https://v2.vitest.dev/guide/coverage), [Allure Playwright](https://allurereport.org/docs/playwright/).
+Локальный прогон 16.12.2026 — 20/20 Playwright, 78/78 Vitest и 9/9 повторных выполнений smoke. [Подробности и ограничения](docs/testing/results.md).

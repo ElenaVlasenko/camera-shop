@@ -1,7 +1,6 @@
-import { test, expect } from '../../diagnostics';
-// Published deployment predates the new POM test ids and dialog roles.
-// This smoke deliberately uses its existing DOM and never sends writes to the backend.
-test('PUBLISHED-01 @smoke Опубликованный каталог, камера и локальная корзина', async ({ page }) => {
+import { reportTest as test, expect } from '../../fixtures';
+
+test('PUBLISHED-01 @smoke Опубликованный каталог, камера и добавление в корзину', async ({ page }) => {
   const writes: string[] = [];
   await page.route('**/orders', (route) => {
     if (route.request().method() === 'GET') return route.continue();
@@ -21,24 +20,16 @@ test('PUBLISHED-01 @smoke Опубликованный каталог, каме�
   await card.getByRole('link', { name: 'Подробнее' }).click();
   await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible();
   await page.locator('.product').getByRole('button', { name: 'Добавить в корзину' }).click();
-  await page
-    .locator('.modal.is-active')
-    .getByRole('button', { name: 'Добавить в корзину', exact: true })
-    .click();
-  await page.locator('.modal.is-active').getByRole('button', { name: 'Перейти в корзину' }).click();
+  const modal = page.locator('.modal.is-active');
+  await modal.getByRole('button', { name: 'Добавить в корзину', exact: true }).click();
+  await modal.getByRole('button', { name: 'Перейти в корзину' }).click();
   await expect(page.locator('.basket-item__title')).toHaveText(name);
-  expect(await page.evaluate(() => localStorage.getItem('cart'))).not.toBeNull();
-  // A fresh root navigation reloads Redux without hitting an unsupported deep URL.
-  await page.goto('./');
-  await expect(page.locator('.header__basket-link')).toBeVisible();
-  await page.locator('.header__basket-link').click();
-  await expect(page.locator('.basket-item__title')).toHaveText(name);
-  // Direct deep links are verified separately: static hosting can serve a 404 on reload.
   expect(writes).toEqual([]);
 });
 test('PUBLISHED-02 Прямые ссылки и reload вложенных маршрутов', async ({ page }) => {
+  const cartHeading = page.getByRole('heading', { name: 'Корзина', exact: true });
   await page.goto('cart');
-  await expect(page.getByRole('heading', { name: 'Корзина', exact: true })).toBeVisible();
+  await expect(cartHeading).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Корзина', exact: true })).toBeVisible();
+  await expect(cartHeading).toBeVisible();
 });

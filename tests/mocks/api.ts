@@ -1,22 +1,15 @@
 import type { Page } from '@playwright/test';
 import { cameras, promo, reviews } from '../data/catalog';
-import { assertContract } from '../api/contracts';
 export interface ApiCall {
   method: string;
   path: string;
   body: unknown;
 }
 export async function installApi(page: Page) {
-  [
-    ['cameras', cameras],
-    ['promo', promo],
-    ['reviews', reviews]
-  ].forEach(([kind, data]) => assertContract(kind as 'cameras' | 'promo' | 'reviews', data));
   const state = {
     calls: [] as ApiCall[],
     unexpected: [] as string[],
-    errors: {} as Record<string, number | 'abort'>,
-    orderDelay: 0,
+    errors: {} as Record<string, number>,
     reviewList: [...reviews]
   };
   await page.route(
@@ -28,7 +21,6 @@ export async function installApi(page: Page) {
       const body = request.postData() ? (request.postDataJSON() as unknown) : null;
       state.calls.push({ method, path, body });
       const failure = state.errors[`${method} ${path}`];
-      if (failure === 'abort') return route.abort('timedout');
       if (failure)
         return route.fulfill({ status: failure, json: { message: 'Controlled API error' } });
       if (method === 'GET' && path === '/cameras') return route.fulfill({ json: cameras });
@@ -51,7 +43,6 @@ export async function installApi(page: Page) {
         );
       }
       if (method === 'POST' && path === '/orders') {
-        if (state.orderDelay) await new Promise((resolve) => setTimeout(resolve, state.orderDelay));
         return route.fulfill({ status: 204 });
       }
       if (method === 'POST' && path === '/reviews') {

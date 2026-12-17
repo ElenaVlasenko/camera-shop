@@ -1,32 +1,46 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import type { Camera } from '../../src/types';
 import { LoadableComponent } from '../components/base';
-import type { CameraRef, Coupon } from '../value-objects/entities';
+
 export class CartPage extends LoadableComponent {
+  private readonly heading = 'Корзина';
+  private readonly quantityLabel = 'количество товара';
+  private readonly couponPlaceholder = 'Введите промокод';
+  private readonly applyCouponLabel = 'Применить';
+  private readonly couponAcceptedMessage = 'Промокод принят!';
+  private readonly couponRejectedMessage = 'Промокод неверный';
+  private readonly submitOrderLabel = 'Оформить заказ';
+  private readonly orderSuccessMessage = 'Спасибо за покупку';
+  private readonly orderErrorMessage = 'При создании заказа произошла ошибка';
+  private readonly closeDialogLabel = 'Закрыть попап';
+  private readonly removeItemLabel = 'Удалить товар';
+  private readonly confirmRemovalLabel = 'Удалить';
+
+  private get dialog(): Locator {
+    return this.page.getByRole('dialog');
+  }
+  private item(camera: Readonly<Camera>): Locator {
+    return this.page.getByTestId(`cart-item-${camera.id}`);
+  }
+  private quantityInput(camera: Readonly<Camera>): Locator {
+    return this.item(camera).getByLabel(this.quantityLabel, { exact: true });
+  }
+
   async open(): Promise<this> {
     return this.load('cart');
   }
   async waitForLoaded(): Promise<this> {
-    await expect(this.page.getByRole('heading', { name: 'Корзина', exact: true })).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: this.heading, exact: true })).toBeVisible();
     return this;
   }
-  private item(camera: CameraRef) {
-    return this.page.getByTestId(`cart-item-${camera.id}`);
-  }
-  async count(camera: CameraRef, value: string): Promise<this> {
-    await this.item(camera).getByLabel('количество товара', { exact: true }).fill(value);
-    await this.item(camera).getByLabel('количество товара', { exact: true }).blur();
+  async count(camera: Readonly<Camera>, value: string): Promise<this> {
+    const input = this.quantityInput(camera);
+    await input.fill(value);
+    await input.blur();
     return this;
   }
-  async increment(camera: CameraRef): Promise<void> {
-    await this.item(camera).getByRole('button', { name: 'увеличить количество товара' }).click();
-  }
-  async decrement(camera: CameraRef): Promise<void> {
-    await this.item(camera).getByRole('button', { name: 'уменьшить количество товара' }).click();
-  }
-  async expectCount(camera: CameraRef, count: number): Promise<void> {
-    await expect(this.item(camera).getByLabel('количество товара', { exact: true })).toHaveValue(
-      String(count)
-    );
+  async expectCount(camera: Readonly<Camera>, count: number): Promise<void> {
+    await expect(this.quantityInput(camera)).toHaveValue(String(count));
     await expect
       .poll(async () =>
         this.page.evaluate(
@@ -44,37 +58,28 @@ export class CartPage extends LoadableComponent {
       [total, discount, payable].map((value) => `${value.toLocaleString('ru')} ₽`)
     );
   }
-  async apply(coupon: Coupon | string): Promise<this> {
-    await this.page
-      .getByPlaceholder('Введите промокод')
-      .fill(typeof coupon === 'string' ? coupon : coupon.code);
-    await this.page.getByRole('button', { name: 'Применить', exact: true }).click();
+  async apply(coupon: string): Promise<this> {
+    await this.page.getByPlaceholder(this.couponPlaceholder).fill(coupon);
+    await this.page.getByRole('button', { name: this.applyCouponLabel, exact: true }).click();
     return this;
   }
   async expectCoupon(valid: boolean): Promise<void> {
-    await expect(
-      this.page.getByText(valid ? 'Промокод принят!' : 'Промокод неверный', { exact: true })
-    ).toBeVisible();
+    const message = valid ? this.couponAcceptedMessage : this.couponRejectedMessage;
+    await expect(this.page.getByText(message, { exact: true })).toBeVisible();
   }
   async submit(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Оформить заказ' }).click();
-  }
-  async expectOrderDisabled(): Promise<void> {
-    await expect(this.page.getByRole('button', { name: 'Оформить заказ' })).toBeDisabled();
+    await this.page.getByRole('button', { name: this.submitOrderLabel }).click();
   }
   async expectOrder(success: boolean): Promise<void> {
-    await expect(this.page.getByRole('dialog')).toContainText(
-      success ? 'Спасибо за покупку' : 'При создании заказа произошла ошибка'
+    await expect(this.dialog).toContainText(
+      success ? this.orderSuccessMessage : this.orderErrorMessage
     );
   }
   async closeModal(): Promise<void> {
-    await this.page.getByRole('dialog').getByRole('button', { name: 'Закрыть попап' }).click();
+    await this.dialog.getByRole('button', { name: this.closeDialogLabel }).click();
   }
-  async delete(camera: CameraRef, confirm: boolean): Promise<void> {
-    await this.item(camera).getByRole('button', { name: 'Удалить товар' }).click();
-    await this.page
-      .getByRole('dialog')
-      .getByRole('button', { name: confirm ? 'Удалить' : 'Закрыть попап', exact: true })
-      .click();
+  async delete(camera: Readonly<Camera>): Promise<void> {
+    await this.item(camera).getByRole('button', { name: this.removeItemLabel }).click();
+    await this.dialog.getByRole('button', { name: this.confirmRemovalLabel, exact: true }).click();
   }
 }

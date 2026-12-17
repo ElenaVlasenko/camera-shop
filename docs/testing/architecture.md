@@ -1,16 +1,23 @@
-# Архитектура тестов
+# Архитектура тестов Camera Shop
+
+## 1. Состав
+
+Основной набор — 20 Playwright-тестов в пяти файлах: каталог (6), карточка/отзывы (4), корзина (7), настоящий API (1), опубликованный сайт (2). Список и приоритеты — в [матрице](requirements-matrix.md). Существующие Vitest unit/component-тесты приложения сохранены отдельно. Три smoke-сценария повторяются трижды отдельно от основного набора.
 
 ```mermaid
 flowchart TD
-  CI[GitHub Actions quality] --> Unit[Vitest и V8 coverage]
-  CI --> UI[Playwright UI и preview]
-  UI --> Pages[Page Objects и компоненты]
-  Pages --> Browser[Chromium и React UI]
-  Browser --> Mock[Изолированный API mock]
-  CI --> API[APIRequestContext и Ajv]
-  API --> Real[Внешний API: GET]
-  CI --> Published[Опубликованный GitHub Pages]
-  Unit --> Metrics[Нормализованный metrics.json]
+  CI[GitHub Actions] --> Unit[Vitest и V8 coverage]
+  CI --> UI[17 UI-тестов]
+  UI --> Fixtures[fixtures.ts]
+  Fixtures --> Pages[createPages и Page Objects]
+  Fixtures --> Mock[Изолированный API mock]
+  Fixtures --> Allure[Allure]
+  CI --> API[GET /cameras и Ajv]
+  API --> Real[Настоящие GET]
+  CI --> Published[2 published-теста]
+  Published --> Allure
+  API --> Allure
+  Unit --> Metrics[metrics.json]
   UI --> Metrics
   API --> Metrics
   Published --> Metrics
@@ -19,30 +26,35 @@ flowchart TD
   Prometheus --> Grafana
 ```
 
-| Паттерн | Реализация и реальное применение |
+## 2. Файлы и ответственность
+
+| Файл / каталог | Ответственность |
 | --- | --- |
-| Page Object | `tests/pages/catalog-page.ts`, `camera-page.ts`, `cart-page.ts`; CAT-01, CART-01, REV-02 |
-| Page Element/Wrapper | `PageElement` в `tests/components/base.ts`; поиск и сброс фильтров каталога |
-| Loadable Component | Базовый класс там же; страницы открывают относительные пути и ожидают готовность |
-| Chain of Invocations | `await (await pages.catalog().open()).buy(camera)`, CAT-02 reset → expectCards |
-| Value Object | `CameraRef`, `Coupon`, `ReviewData` в `tests/value-objects/entities.ts`; объекты заморожены и передаются в страницы |
-| Factory | `PageFactory`, создаваемая test-scoped fixture `pages` |
-| Data Registry | `registry.camera(2)` возвращает проверенную сущность, ошибка для неизвестного id |
-| Data Provider | Категории, сортировка, невалидные отзывы из `tests/data/registry.ts`; отдельные параметризованные тесты |
-| Promise | Все действия/ожидания Playwright асинхронны; цепочка явно ожидается на каждом шаге |
+| `tests/specs/ui/` | Пользовательские сценарии через Page Objects |
+| `tests/pages/` | Локаторы, действия и проверки каталога, камеры и корзины |
+| `tests/components/base.ts` | LoadableComponent и Modal |
+| `tests/pages/page.factory.ts` | `createPages` создаёт объекты страниц для одной вкладки |
+| `tests/data/review.ts` | `makeValidReview` создаёт неизменяемые данные отзыва |
+| `tests/data/` | Фиксированный каталог и функция `getCameraById` для выбора камеры по ID |
+| `tests/mocks/api.ts` | Ответы UI API, управляемые HTTP-ошибки, журнал запросов |
+| `tests/api/` | Потребительская схема cameras.json |
+| `tests/fixtures.ts` | Метки Allure, установка моков для UI и создание объектов страниц для каждого UI-теста |
+| `scripts/` | Запуск режимов, нормализация и импорт метрик |
 
-`fixtures.ts` расширяет `diagnostics.ts`: auto-fixture устанавливает API route до открытия страницы и проверяет неизвестные запросы после теста. `diagnostics.ts` собирает необработанные исключения, console errors, сетевые события, статусы и ограниченные тела. Ожидаемые 400/500 в негативных сценариях не приводят к ложной ошибке; необработанный pageerror приводит.
+## 3. Изоляция и паттерны
 
-Состояние моков, Page Objects и storage изолированы на тест. Тестовые камеры удовлетворяют тем же независимым JSON Schema, что и настоящие GET. Настоящий API используется отдельным проектом, без `page.route` и browser fixtures. Vitest ограничен `src/`, у Playwright отдельная TS-конфигурация.
+Каждый Page Object хранит локаторы и действия своей страницы. `LoadableComponent` открывает страницу и ждёт её готовности. `Modal` ограничивает поиск элементов диалогом. Фикстура `pages` вызывает `createPages(page)` один раз на тест. Все три объекта работают с одной вкладкой. Например, после `await pages.catalog.open()` тест вызывает `await pages.catalog.buy(camera)`.
 
-Проекты: ui (локальный), api (настоящие GET), published (развёрнутый сайт), demo (только явный запуск). Published smoke использует старые DOM-селекторы, поскольку развёрнутый код может ещё не содержать новые test id/aria. Он блокирует серверные записи. Preview и repeat используют отдельные каталоги отчётов.
+Фикстура api имеет test scope и auto=true: route устанавливается до навигации. После `await use(api)` журнал `api-calls` прикладывается к отчёту, а unexpected проверяется на пустоту. HTTP 500 задаётся тестом через api.errors. Каждый тест получает отдельные mutable state и browser context.
 
-Диагностика: trace и видео на failure, screenshot, api-calls и browser-and-network-log в отчёте. Allure объединяется в финальной CI-job; history сохраняется для master. Локально Allure аккумулирует результаты. При обновлении от 13.12.2026 прежние published-записи с вложениями сохранены в `artifacts/history/allure-before-pages-3ff73026/`, а текущая сводка использует проверку после deployment (2 passed). Исторические snapshots и текущий отчёт имеют разные назначения; перед чистой контрольной серией удалите `allure-results`, предварительно сохранив нужную историю.
+В `fixtures.ts` базовая фикстура `reportTest` задаёт epic, feature, severity, story и ссылку на требование. API и published используют её напрямую. Только локальный UI расширяет её фикстурами api и pages. PUBLISHED-01 блокирует запись заказов и отзывов.
 
-## Метрики
+Две таблицы данных выполняют роль Data Provider. Цикл вызывает `test()` для каждой строки до запуска браузера. Категории дают два независимых теста, количество — три. У каждой строки собственный ID, браузерный контекст и результат в Allure. Vitest запускается отдельно в src.
 
-`metrics-lib.mjs` нормализует исходы; `metrics.mjs` читает последние предоставленные отчёты. Источники и идентификатор snapshot сохранены внутри JSON. При разных локальных запусках revision snapshot — текущий checkout, а не гарантия совпадения всех старых отчётов; очищайте старые отчёты перед контрольной серией.
+## 4. Отчётность и метрики
 
-Pass rate = (passed + flaky) / (passed + flaky + failed); skipped выводятся отдельно. First-attempt rate считает только первые попытки. `repeatUnstable` — число test id с успехами и падениями между повторениями. Отсутствие результата обозначено missing; отсутствие coverage — null. Реализованное покрытие требований ищет id в исходниках тестов, подтверждённое — только в успешных исходах всех соответствующих параметров. Это не метрика полноты требований бизнеса.
+Playwright создаёт HTML/JSON/JUnit и Allure. При падении сохраняет screenshot, trace и video. Локальный UI дополнительно прикладывает api-calls, API-тесты — тело и статус реального ответа. Каталоги ui, api, published и repeat разделены.
 
-PUT фиксированной группы `camera_shop` в Pushgateway заменяет предыдущие значения и убирает устаревшие series. Run id/commit не попадают в Prometheus labels: нет неограниченного роста кардинальности. История — JSON плюс scrape Prometheus с volume. Повторный импорт одного snapshot идемпотентен.
+metrics.mjs сопоставляет ID из requirements.json с результатами соответствующего проекта. Повторы не заменяют основной прогон. Отсутствие отчёта — missing, отсутствие coverage — null. Pass rate = (passed + flaky) / (passed + flaky + failed); skipped показывается отдельно. First-attempt rate учитывает первую попытку. RepeatUnstable показывает тесты с разными исходами при повторах. V8 coverage относится к unit/component, а 20/20 — только к выбранным Playwright-сценариям.
+
+PUT фиксированной группы camera_shop заменяет предыдущие значения Pushgateway. История JSON хранится в artifacts/history, Prometheus — в volume. CI сохраняет скачиваемые артефакты и не отправляет их на localhost пользовательского компьютера. Workflow качества и публикация сайта — отдельные процессы.

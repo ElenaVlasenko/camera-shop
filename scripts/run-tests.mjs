@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 const [target = 'ui', ...args] = process.argv.slice(2);
-if (!['ui', 'api', 'published', 'demo'].includes(target)) throw new Error('Unknown test target');
+if (!['ui', 'api', 'published'].includes(target)) throw new Error('Unknown test target');
 const result = spawnSync(
   process.execPath,
   [

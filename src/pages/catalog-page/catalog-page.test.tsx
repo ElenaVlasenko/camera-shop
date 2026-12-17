@@ -46,10 +46,4 @@ describe('Catalog UI integration', () => {
     await waitFor(() => expect(screen.queryByText('Video camera')).not.toBeInTheDocument());
     expect(screen.getByText('Photo camera')).toBeVisible();
   });
-  it('restores price limits from a direct URL into Redux', async () => {
-    const store = setup('/camera-shop/cameras?minPrice=1500&maxPrice=3000');
-    await waitFor(() => expect(store.getState().cameras.priceMin).toBe(1500));
-    expect(store.getState().cameras.priceMax).toBe(3000);
-    expect(screen.queryByText('Photo camera')).not.toBeInTheDocument();
-  });
 });

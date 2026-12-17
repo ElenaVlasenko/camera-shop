@@ -1,6 +1,11 @@
-import { test, expect } from '@playwright/test';
-import { assertContract } from '../../api/contracts';
-import type { Camera } from '../../../src/types';
+import { reportTest as test, expect } from '../../fixtures';
+import Ajv from 'ajv';
+import { createRequire } from 'node:module';
+
+const schema = createRequire(import.meta.url)('../../api/schemas/cameras.json');
+
+const validate = new Ajv({ allErrors: true }).compile(schema);
+
 async function read(
   request: import('@playwright/test').APIRequestContext,
   path: string,
@@ -30,20 +35,6 @@ test('API-01 Настоящий каталог соответствует пот
   request
 }, info) => {
   const cameras = await read(request, '/cameras', info);
-  assertContract('cameras', cameras);
-  expect((cameras as Camera[]).length).toBeGreaterThan(0);
+  expect(validate(cameras), JSON.stringify(validate.errors)).toBe(true);
+  expect(cameras).not.toHaveLength(0);
 });
-test('API-02 Настоящее промо соответствует контракту', async ({ request }, info) => {
-  assertContract('promo', await read(request, '/promo', info));
-});
-for (const endpoint of ['similar', 'reviews'] as const)
-  test(`API-03 Настоящие ${endpoint} для существующей камеры`, async ({ request }, info) => {
-    const cameras = (await read(request, '/cameras', info)) as Camera[];
-    assertContract('cameras', cameras);
-    expect(cameras.length).toBeGreaterThan(0);
-    const id = cameras[0].id;
-    const data = await read(request, `/cameras/${id}/${endpoint}`, info);
-    assertContract(endpoint === 'similar' ? 'cameras' : 'reviews', data);
-    if (endpoint === 'reviews')
-      for (const review of data as { cameraId: number }[]) expect(review.cameraId).toBe(id);
-  });

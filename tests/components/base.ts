@@ -1,19 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-export class PageElement {
-  constructor(private readonly locator: Locator) {}
-  async click(): Promise<this> {
-    await this.locator.click();
-    return this;
-  }
-  async fill(value: string): Promise<this> {
-    await this.locator.fill(value);
-    return this;
-  }
-  async shouldBeVisible(): Promise<this> {
-    await expect(this.locator).toBeVisible();
-    return this;
-  }
-}
+
 export abstract class LoadableComponent {
   constructor(protected readonly page: Page) {}
   abstract waitForLoaded(): Promise<this>;
@@ -32,9 +18,6 @@ export class Modal {
   }
   async continueShopping(): Promise<void> {
     await this.root.getByRole('link', { name: /Продолжить покупки/ }).click();
-  }
-  async close(): Promise<void> {
-    await this.root.getByRole('button', { name: 'Закрыть попап' }).click();
   }
   async expectText(text: string): Promise<void> {
     await expect(this.root).toContainText(text);

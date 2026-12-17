@@ -1,15 +1,30 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import type { Camera, ReviewParams } from '../../src/types';
 import { LoadableComponent, Modal } from '../components/base';
-import type { CameraRef, ReviewData } from '../value-objects/entities';
+
+const makeCameraPath = (id: number) => `cameras/${id}`;
+
 export class CameraPage extends LoadableComponent {
-  async open(camera: CameraRef): Promise<this> {
-    return this.load(camera.path);
+  private readonly openReviewLabel = 'Оставить свой отзыв';
+  private readonly submitReviewLabel = 'Отправить отзыв';
+  private readonly reviewSuccessMessage = 'Спасибо за отзыв';
+  private readonly buyLabel = 'Купить';
+
+  private get activeTab(): Locator {
+    return this.page.locator('.product__tabs .tabs__element.is-active');
+  }
+  private get reviewDialog(): Locator {
+    return this.page.getByRole('dialog');
+  }
+
+  async open(camera: Readonly<Camera>): Promise<this> {
+    return this.load(makeCameraPath(camera.id));
   }
   async waitForLoaded(): Promise<this> {
     await expect(this.page.locator('.product h1')).toBeVisible();
     return this;
   }
-  async expectCamera(camera: CameraRef): Promise<void> {
+  async expectCamera(camera: Readonly<Camera>): Promise<void> {
     await expect(
       this.page.getByRole('heading', { level: 1, name: camera.name, exact: true })
     ).toBeVisible();
@@ -18,51 +33,32 @@ export class CameraPage extends LoadableComponent {
     await this.page.getByRole('button', { name, exact: true }).click();
   }
   async expectDescription(text: string): Promise<void> {
-    await expect(this.page.locator('.product__tabs .tabs__element.is-active')).toContainText(text);
+    await expect(this.activeTab).toContainText(text);
   }
   async expectProperties(vendor: string): Promise<void> {
-    await expect(this.page.locator('.product__tabs .tabs__element.is-active')).toContainText(
-      vendor
-    );
-  }
-  async buy(): Promise<void> {
-    await this.page.locator('.product').getByRole('button', { name: 'Добавить в корзину' }).click();
-    const modal = new Modal(this.page);
-    await modal.confirmAdd();
-    await modal.continueShopping();
+    await expect(this.activeTab).toContainText(vendor);
   }
   async openReview(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Оставить свой отзыв' }).click();
+    await this.page.getByRole('button', { name: this.openReviewLabel }).click();
   }
-  async fillReview(data: ReviewData): Promise<void> {
-    const root = this.page.getByRole('dialog');
-    for (const [field, value] of Object.entries(data.value)) {
+  async fillReview(review: Readonly<ReviewParams>): Promise<void> {
+    for (const [field, value] of Object.entries(review)) {
       if (!['rating', 'cameraId'].includes(field))
-        await root.locator(`[name="${field}"]`).fill(String(value));
+        await this.reviewDialog.locator(`[name="${field}"]`).fill(String(value));
     }
-    await root.locator(`label[for="star-${data.value.rating}"]`).click();
-  }
-  async changeReviewField(field: string, value: string): Promise<void> {
-    await this.page.getByRole('dialog').locator(`[name="${field}"]`).fill(value);
+    await this.reviewDialog.locator(`label[for="star-${review.rating}"]`).click();
   }
   async sendReview(): Promise<void> {
-    await this.page.getByRole('dialog').getByRole('button', { name: 'Отправить отзыв' }).click();
+    await this.reviewDialog.getByRole('button', { name: this.submitReviewLabel }).click();
   }
   async expectInvalidReview(): Promise<void> {
-    await expect(this.page.getByRole('dialog').locator('.is-invalid').first()).toBeVisible();
-  }
-  async chooseSimilar(name: string): Promise<void> {
-    await this.page
-      .locator('.product-similar .product-card')
-      .filter({ hasText: name })
-      .getByRole('link', { name: 'Подробнее' })
-      .click();
+    await expect(this.reviewDialog.locator('.is-invalid').first()).toBeVisible();
   }
   async buySimilar(name: string): Promise<void> {
     await this.page
       .locator('.product-similar .product-card')
       .filter({ hasText: name })
-      .getByRole('button', { name: 'Купить', exact: true })
+      .getByRole('button', { name: this.buyLabel, exact: true })
       .click();
     const modal = new Modal(this.page);
     await modal.expectText(name);
@@ -70,17 +66,6 @@ export class CameraPage extends LoadableComponent {
     await modal.continueShopping();
   }
   async expectReviewSuccess(): Promise<void> {
-    await expect(this.page.getByRole('dialog')).toContainText('Спасибо за отзыв');
-  }
-  async expectReviewError(): Promise<void> {
-    await expect(this.page.getByRole('alert')).toHaveText(
-      'Не удалось отправить отзыв. Повторите попытку.'
-    );
-  }
-  async expectReviews(names: string[]): Promise<void> {
-    await expect(this.page.locator('.review-card__head .title')).toHaveText(names);
-  }
-  async showMoreReviews(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Показать больше отзывов' }).click();
+    await expect(this.reviewDialog).toContainText(this.reviewSuccessMessage);
   }
 }

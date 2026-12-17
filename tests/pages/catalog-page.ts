@@ -1,15 +1,23 @@
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import type { Camera } from '../../src/types';
-import { LoadableComponent, Modal, PageElement } from '../components/base';
-import { CameraRef } from '../value-objects/entities';
+import { LoadableComponent, Modal } from '../components/base';
+
 export class CatalogPage extends LoadableComponent {
+  private readonly heading = 'Каталог фото- и видеотехники';
+  private readonly detailsLabel = 'Подробнее';
+  private readonly buyLabel = 'Купить';
+  private readonly sortByPriceLabel = 'по цене';
+  private readonly searchPlaceholder = 'Поиск по сайту';
+
+  private card(camera: Readonly<Camera>): Locator {
+    return this.page.getByTestId(`camera-card-${camera.id}`);
+  }
+
   async open(query = ''): Promise<this> {
     return this.load(`cameras${query}`);
   }
   async waitForLoaded(): Promise<this> {
-    await expect(
-      this.page.getByRole('heading', { name: 'Каталог фото- и видеотехники' })
-    ).toBeVisible();
+    await expect(this.page.getByRole('heading', { name: this.heading })).toBeVisible();
     await expect(this.page.locator('.product-card').first()).toBeVisible();
     return this;
   }
@@ -19,17 +27,11 @@ export class CatalogPage extends LoadableComponent {
     );
     return this;
   }
-  async openCamera(camera: CameraRef): Promise<void> {
-    await this.page
-      .getByTestId(`camera-card-${camera.id}`)
-      .getByRole('link', { name: 'Подробнее' })
-      .click();
+  async openCamera(camera: Readonly<Camera>): Promise<void> {
+    await this.card(camera).getByRole('link', { name: this.detailsLabel }).click();
   }
-  async buy(camera: CameraRef): Promise<this> {
-    await this.page
-      .getByTestId(`camera-card-${camera.id}`)
-      .getByRole('button', { name: 'Купить', exact: true })
-      .click();
+  async buy(camera: Readonly<Camera>): Promise<this> {
+    await this.card(camera).getByRole('button', { name: this.buyLabel, exact: true }).click();
     const modal = new Modal(this.page);
     await modal.confirmAdd();
     await modal.continueShopping();
@@ -39,52 +41,17 @@ export class CatalogPage extends LoadableComponent {
     await this.page.locator('.catalog-filter').getByText(label, { exact: true }).click();
     return this;
   }
-  async expectDisabled(label: string): Promise<void> {
-    await expect(
-      this.page.locator('.catalog-filter').getByLabel(label, { exact: true })
-    ).toBeDisabled();
-  }
-  async reset(): Promise<this> {
-    await new PageElement(this.page.getByRole('button', { name: 'Сбросить фильтры' })).click();
-    return this;
-  }
-  async price(label: 'Минимальная цена' | 'Максимальная цена', value: string): Promise<this> {
-    const input = this.page.getByLabel(label);
-    await input.fill(value);
-    await input.blur();
-    return this;
-  }
-  async sort(label: string, direction: 'По возрастанию' | 'По убыванию'): Promise<this> {
-    if (!(await this.page.getByLabel(label, { exact: true }).isChecked()))
-      await this.page.getByText(label, { exact: true }).click();
-    if (!(await this.page.getByLabel(direction, { exact: true }).isChecked()))
-      await this.page
-        .locator(`label[for="${direction === 'По возрастанию' ? 'up' : 'down'}"]`)
-        .click();
-    return this;
-  }
-  async turnPage(name: string): Promise<this> {
-    await this.page.locator('.pagination').getByRole('link', { name, exact: true }).click();
-    return this;
-  }
-  async expectEmpty(): Promise<void> {
-    await expect(this.page.getByRole('status')).toHaveText('По вашему запросу ничего не найдено');
-    await expect(this.page.locator('.catalog__cards .product-card')).toHaveCount(0);
+  async sortByDescendingPrice(): Promise<void> {
+    if (!(await this.page.getByLabel(this.sortByPriceLabel, { exact: true }).isChecked())) {
+      await this.page.getByText(this.sortByPriceLabel, { exact: true }).click();
+    }
+    await this.page.locator('label[for="down"]').click();
   }
   async search(value: string): Promise<this> {
-    await new PageElement(this.page.getByPlaceholder('Поиск по сайту')).fill(value);
+    await this.page.getByPlaceholder(this.searchPlaceholder).fill(value);
     return this;
   }
   async expectSuggestions(names: string[]): Promise<void> {
     await expect(this.page.locator('.form-search__select-item')).toHaveText(names);
-  }
-  async chooseSuggestion(name: string): Promise<void> {
-    await this.page.locator('.form-search').getByRole('link', { name, exact: true }).click();
-  }
-  async resetSearch(): Promise<void> {
-    await this.page.getByRole('button', { name: 'Сбросить поиск' }).click();
-  }
-  async expectError(): Promise<void> {
-    await expect(this.page.getByRole('heading', { name: 'System error:' })).toBeVisible();
   }
 }

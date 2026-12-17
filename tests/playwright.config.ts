@@ -1,8 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import path from 'node:path';
 const target = process.env.TEST_TARGET || 'ui';
-const port = target === 'demo' ? 5190 : 5185;
-const local = target === 'ui' || target === 'demo';
+const port = 5185;
+const local = target === 'ui';
 const reportTarget = process.env.REPORT_VARIANT || target;
 const root = path.resolve(import.meta.dirname, '..');
 export default defineConfig({
@@ -37,7 +37,6 @@ export default defineConfig({
     video: 'retain-on-failure'
   },
   projects: [
-    { name: 'demo', testMatch: '**/demo/*.spec.ts' },
     { name: 'ui', testMatch: '**/ui/*.spec.ts' },
     {
       name: 'api',
@@ -50,9 +49,7 @@ export default defineConfig({
   ],
   webServer: local
     ? {
-        command: process.env.PREVIEW
-          ? `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`
-          : `npm run start -- --host 127.0.0.1 --port ${port} --strictPort`,
+        command: `npm run start -- --host 127.0.0.1 --port ${port} --strictPort`,
         cwd: root,
         url: `http://127.0.0.1:${port}/camera-shop/`,
         reuseExistingServer: false,
