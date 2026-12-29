@@ -70,18 +70,3 @@ Grafana: http://127.0.0.1:13000/d/camera-shop. Prometheus: http://127.0.0.1:1909
 
 Missing-отчёт не считается успешным. 20/20 относится к выбранному Playwright-набору, coverage — к unit/component. История JSON находится в artifacts/history; PUT заменяет фиксированную группу Pushgateway. Prometheus сохраняет историю в volume; `docker compose -f monitoring/compose.yml down` volume не удаляет.
 
-## Документация
-
-Структура адаптирована по курсовой работе «Тестовая документация Restful Booker»; содержание относится только к Camera Shop.
-
-- [Тест-план](docs/testing/test-plan.md)
-- [Чек-лист и матрица](docs/testing/requirements-matrix.md)
-- [20 подробных тест-кейсов](docs/testing/test-cases.md)
-- [Баг-репорты](docs/testing/bugs.md)
-- [Архитектура](docs/testing/architecture.md)
-- [Фактические результаты](docs/testing/results.md)
-- [Презентация](docs/testing/presentation.md)
-- [Сценарий демонстрации](docs/testing/defense.md)
-- [Защита на 20 минут — текст выступления, демонстрация и ответы на вопросы](docs/testing/defense-20-min.md)
-
-Локальный прогон 16.12.2026 — 20/20 Playwright, 78/78 Vitest и 9/9 повторных выполнений smoke. [Подробности и ограничения](docs/testing/results.md).
