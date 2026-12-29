@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { KEYCODE_DOWN, KEYCODE_UP, SortingKey, SortingOrder } from '../../const';
+import { SortingKey, SortingOrder } from '../../const';
 import { useAppDispatch, useAppSelector } from '../../hooks/hooks';
 import { selectSortingKey, selectSortingOrder, setSortingKey, setSortingOrder } from '../../store/cameras-slice/cameras-slice';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 const sortingOrders = Object.values(SortingOrder);
 const sortingKeys = Object.values(SortingKey);
@@ -13,6 +13,7 @@ const isValidSortingOrder = (order: string): order is SortingOrder => (sortingOr
 function Sort(): JSX.Element {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const selectedSortingOrder = useAppSelector(selectSortingOrder);
   const selectedSortingKey = useAppSelector(selectSortingKey);
@@ -42,58 +43,13 @@ function Sort(): JSX.Element {
   const changeSortingToASC = makeSortingOrderChangeHandler(SortingOrder.ASC);
   const changeSortingToDESC = makeSortingOrderChangeHandler(SortingOrder.DESC);
 
-  useEffect(
-    () => {
-      const urlParams = new URLSearchParams(location.search);
-
-      const urlSortingOrder = urlParams.get('sortingOrder') ?? '';
-
-      if (isValidSortingOrder(urlSortingOrder) && selectedSortingOrder !== urlSortingOrder) {
-        dispatch(setSortingOrder(urlSortingOrder));
-        urlParams.set('sortingOrder', urlSortingOrder);
-        navigate(`${location.pathname}?${urlParams.toString()}`);
-      }
-
-      if (urlSortingOrder === '') {
-        urlParams.set('sortingOrder', selectedSortingOrder);
-        navigate(`${location.pathname}?${urlParams.toString()}`);
-      }
-
-      const urlSortingKey = urlParams.get('sortBy') ?? '';
-
-      if (isValidSortingKey(urlSortingKey) && selectedSortingKey !== urlSortingKey) {
-        dispatch(setSortingKey(urlSortingKey));
-        urlParams.set('sortBy', urlSortingKey);
-        navigate(`${location.pathname}?${urlParams.toString()}`);
-      }
-
-      if (urlSortingKey === '') {
-        urlParams.set('sortBy', selectedSortingKey);
-        navigate(`${location.pathname}?${urlParams.toString()}`);
-      }
-
-      function handleUpDownKey(event: KeyboardEvent) {
-        const isDownPressed = event.code === KEYCODE_DOWN;
-        const isUpPressed = event.code === KEYCODE_UP;
-        if (isDownPressed) {
-          event.preventDefault();
-          changeSortingToDESC();
-        }
-
-        if (isUpPressed) {
-          event.preventDefault();
-          changeSortingToASC();
-        }
-      }
-
-      document.addEventListener('keydown', handleUpDownKey);
-
-      return () => {
-        document.removeEventListener('keydown', handleUpDownKey);
-      };
-    },
-    [navigate, dispatch, selectedSortingOrder, selectedSortingKey, changeSortingToASC, changeSortingToDESC]
-  );
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const order = params.get('sortingOrder') || '';
+    const key = params.get('sortBy') || '';
+    dispatch(setSortingOrder(isValidSortingOrder(order) ? order : SortingOrder.ASC));
+    dispatch(setSortingKey(isValidSortingKey(key) ? key : SortingKey.Price));
+  }, [dispatch, location.search]);
 
   return (
     <div className="catalog-sort">

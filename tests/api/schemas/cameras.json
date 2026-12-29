@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "name",
+      "vendorCode",
+      "type",
+      "category",
+      "description",
+      "level",
+      "price",
+      "rating",
+      "reviewCount",
+      "previewImg",
+      "previewImg2x",
+      "previewImgWebp",
+      "previewImgWebp2x"
+    ],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "vendorCode": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImg": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImg2x": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImgWebp": {
+        "type": "string",
+        "minLength": 1
+      },
+      "previewImgWebp2x": {
+        "type": "string",
+        "minLength": 1
+      },
+      "id": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "price": {
+        "type": "number",
+        "minimum": 0
+      },
+      "rating": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "reviewCount": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "category": {
+        "enum": ["Фотоаппарат", "Видеокамера"]
+      },
+      "type": {
+        "enum": ["Цифровая", "Коллекционная", "Плёночная", "Моментальная"]
+      },
+      "level": {
+        "enum": ["Нулевой", "Любительский", "Профессиональный"]
+      }
+    }
+  }
+}

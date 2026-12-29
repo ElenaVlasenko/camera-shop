@@ -78,7 +78,7 @@ describe('Camera slice selectors tests', () => {
     it('selectDisplayedCameras returns cameras filtered by min price when state.priceMin was set', () => {
       const priceMin = 3000;
       const subjects = makeList(3, () => generateCamera({ price: getIntBetween(priceMin, priceMin * 2) }));
-      const control = makeList(3, () => generateCamera({ price: getIntBetween(1, priceMin) }));
+      const control = makeList(3, () => generateCamera({ price: getIntBetween(1, priceMin - 1) }));
       const state: CamerasState = { ...defaultState, cameras: [...control, ...subjects], priceMin };
 
       const displayedCameras = selectDisplayedCameras.unwrapped(state);
@@ -89,7 +89,7 @@ describe('Camera slice selectors tests', () => {
     it('selectDisplayedCameras returns cameras filtered by max price when state.priceMin was set', () => {
       const priceMax = 3000;
       const subjects = makeList(3, () => generateCamera({ price: getIntBetween(1, priceMax) }));
-      const control = makeList(3, () => generateCamera({ price: getIntBetween(priceMax, priceMax * 2) }));
+      const control = makeList(3, () => generateCamera({ price: getIntBetween(priceMax + 1, priceMax * 2) }));
       const state: CamerasState = { ...defaultState, cameras: [...control, ...subjects], priceMax };
 
       const displayedCameras = selectDisplayedCameras.unwrapped(state);
@@ -114,9 +114,9 @@ describe('Camera slice selectors tests', () => {
       const subjects = makeList(3, makeSubject);
 
       const control = [
-        generateCamera({ price: getIntBetween(priceMax, priceMax * 2) }),
-        generateCamera({ price: getIntBetween(1, priceMin) }),
-        generateCamera({ price: getIntBetween(1, priceMin) }),
+        generateCamera({ price: getIntBetween(priceMax + 1, priceMax * 2) }),
+        generateCamera({ price: getIntBetween(1, priceMin - 1) }),
+        generateCamera({ price: getIntBetween(1, priceMin - 1) }),
         generateCamera({ category: CATEGORY.VIDEO }),
         generateCamera({ type: TYPE.DIGITAL }),
         generateCamera({ level: LEVEL.PROFESSIONAL }),

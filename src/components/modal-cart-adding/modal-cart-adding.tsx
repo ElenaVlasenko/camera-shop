@@ -62,7 +62,7 @@ function ModalCartAdding({ camera, onCloseButtonClick, onAddButtonClick }: Props
   const { name, previewImg, vendorCode, level, type, price, previewImg2x, previewImgWebp, previewImgWebp2x } = camera;
 
   return (
-    <div className="modal is-active">
+    <div role="dialog" aria-modal="true" className="modal is-active">
       <div className="modal__wrapper">
         <div className="modal__overlay" onClick={onCloseButtonClick} />
         <div className="modal__content">

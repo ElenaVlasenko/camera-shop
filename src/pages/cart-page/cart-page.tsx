@@ -24,7 +24,7 @@ import ModalCartOrder from '../../components/modal-cart-order/modal-cart-order';
 import PromoCode from '../../components/promoCode/promoCode';
 import BlockUI from '../../components/block-ui/block-ui';
 import { selectPromo } from '../../store/cameras-slice/cameras-slice';
-import { getIdsOf } from '../../test/utils';
+import { getIdsOf } from '../../utils';
 import cn from 'classnames';
 
 function CartPage(): JSX.Element {
@@ -38,6 +38,7 @@ function CartPage(): JSX.Element {
   const orderRequestStatus = useAppSelector(selectOrderRequestStatus);
   const couponRequestStatus = useAppSelector(selectCouponRequestStatus);
   const couponDiscount = useAppSelector(selectCouponDiscount);
+  const acceptedCoupon = useAppSelector((state) => state.order.acceptedCoupon);
   const notPromoCameras = cameras.filter((camera) => !promoIds.includes(camera.id));
 
   const handleItemDeleteClick = (camera: Camera) => {
@@ -59,7 +60,7 @@ function CartPage(): JSX.Element {
   };
 
   const handleSubmitOrder = () => {
-    dispatch(addOrder({ coupon: null }));
+    dispatch(addOrder({ coupon: acceptedCoupon }));
   };
 
   const handleModalCartOrderCloseButtonClick = () => {
@@ -134,7 +135,7 @@ function CartPage(): JSX.Element {
                       {orderPrice.toLocaleString('ru')} ₽
                     </span>
                   </p>
-                  <button onClick={handleSubmitOrder} className="btn btn--purple" type="submit" disabled={cameras.length === 0}>
+                  <button onClick={handleSubmitOrder} className="btn btn--purple" type="submit" disabled={cameras.length === 0 || orderRequestStatus === REQUEST_STATUS.IN_PROGRESS}>
                     Оформить заказ
                   </button>
                 </div>

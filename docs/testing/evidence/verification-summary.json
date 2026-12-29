@@ -1,0 +1,122 @@
+{
+  "updatedAt": "2026-12-15T22:31:41.655Z",
+  "runId": "local-2026-12-15T22-31-41-655Z",
+  "environment": "local working tree, Linux, Node 24.13.1, Chromium",
+  "scope": {
+    "playwrightTests": 20,
+    "ui": 17,
+    "api": 1,
+    "published": 2,
+    "playwrightFiles": 5,
+    "vitest": 78,
+    "smokeExecutions": 9
+  },
+  "suites": {
+    "unit": {
+      "status": "passed",
+      "passed": 78,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "repeatUnstable": 0,
+      "durationMs": 4689.2978515625,
+      "passRate": 1,
+      "firstAttemptPassRate": 1,
+      "errors": [],
+      "source": "artifacts/unit/results.json",
+      "startedAt": "2026-12-15T22:30:35.884000+00:00"
+    },
+    "ui": {
+      "status": "passed",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "repeatUnstable": 0,
+      "durationMs": 12771.254,
+      "passRate": 1,
+      "firstAttemptPassRate": 1,
+      "errors": [],
+      "source": "artifacts/ui/results.json",
+      "startedAt": "2026-12-15T22:30:41.589000+00:00"
+    },
+    "api": {
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "repeatUnstable": 0,
+      "durationMs": 981.358,
+      "passRate": 1,
+      "firstAttemptPassRate": 1,
+      "errors": [],
+      "source": "artifacts/api/results.json",
+      "startedAt": "2026-12-15T22:30:26.144000+00:00"
+    },
+    "published": {
+      "status": "passed",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "repeatUnstable": 0,
+      "durationMs": 3303.273,
+      "passRate": 1,
+      "firstAttemptPassRate": 1,
+      "errors": [],
+      "source": "artifacts/published/results.json",
+      "startedAt": "2026-12-15T22:30:20.462000+00:00"
+    },
+    "repeat": {
+      "status": "passed",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "repeatUnstable": 0,
+      "durationMs": 9757.317000000001,
+      "passRate": 1,
+      "firstAttemptPassRate": 1,
+      "errors": [],
+      "source": "artifacts/repeat/results.json",
+      "startedAt": "2026-12-15T22:31:23.044000+00:00"
+    }
+  },
+  "coverage": {
+    "lines": 50.85,
+    "branches": 82.1,
+    "functions": 50.74,
+    "statements": 50.85
+  },
+  "allure": {
+    "failed": 0,
+    "broken": 0,
+    "skipped": 0,
+    "passed": 20,
+    "unknown": 0,
+    "total": 20
+  },
+  "verifiedIds": [
+    "CAT-01",
+    "CAT-02",
+    "CAT-06",
+    "CAT-03",
+    "CAT-05",
+    "SEARCH-01",
+    "CAM-01",
+    "CAM-02",
+    "REV-02",
+    "REV-04",
+    "CART-01",
+    "CART-02",
+    "CART-06",
+    "CART-07",
+    "CART-03",
+    "CART-05",
+    "CART-08",
+    "API-01",
+    "PUBLISHED-01",
+    "PUBLISHED-02"
+  ]
+}

@@ -1,0 +1,199 @@
+name: Camera Shop quality
+on:
+  push:
+    branches: [master, 'feat/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      published:
+        description: Check the currently published GitHub Pages deployment
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Static checks and build
+        run: npm run lint && npm run lint:tests && npm run typecheck:tests && npm run build
+      - name: Unit tests and coverage
+        id: unit
+        run: |
+          mkdir -p artifacts
+          set -o pipefail
+          npm run test:coverage 2>&1 | tee artifacts/coverage.log
+      - name: Unit diagnostics
+        if: always()
+        run: node scripts/ci-diagnostics.mjs
+        env:
+          UNIT_FAILED: ${{ steps.unit.outcome == 'failure' }}
+      - run: npm run test:ui
+      - name: Repeat smoke without retries
+        run: npm run test:ui:repeat
+        env:
+          REPORT_VARIANT: repeat
+      - name: Collect metrics
+        if: always()
+        run: |
+          mkdir -p artifacts
+          if [ -f coverage/coverage-summary.json ]; then cp coverage/coverage-summary.json artifacts/coverage-summary.json; fi
+          npm run metrics:collect
+        env:
+          METRIC_SUITES: unit,ui,repeat
+      - name: Restore Allure history
+        if: always()
+        uses: actions/cache/restore@v4
+        with:
+          path: allure-results/history
+          key: allure-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: allure-${{ github.ref_name }}-
+      - run: npm run report:allure
+        if: always()
+      - name: Prepare Allure history
+        if: always()
+        run: |
+          if [ -d allure-report/history ]; then cp -r allure-report/history allure-results/; fi
+      - uses: actions/cache/save@v4
+        if: always() && github.ref == 'refs/heads/master'
+        with:
+          path: allure-results/history
+          key: allure-${{ github.ref_name }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-quality
+          path: artifacts/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-reports
+          path: |
+            test-results/
+            playwright-report/
+            allure-report/
+            allure-results/
+            coverage/
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-quality
+          path: allure-results/
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run test:api
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-api
+          path: artifacts/api/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-reports
+          path: |
+            allure-results/
+            playwright-report/api/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-api
+          path: allure-results/
+  published:
+    if: github.event_name == 'workflow_dispatch' && inputs.published
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui:published
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-published
+          path: artifacts/published/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-reports
+          path: |
+            allure-results/
+            playwright-report/published/
+            test-results/published/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-published
+          path: allure-results/
+  metrics:
+    if: always()
+    needs: [quality, api, published]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: artifacts/downloads
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-*
+          path: allure-results
+          merge-multiple: true
+      - name: Arrange reports and create combined snapshot
+        run: |
+          mkdir -p artifacts/api artifacts/published
+          if [ -d artifacts/downloads/results-quality ]; then cp -r artifacts/downloads/results-quality/. artifacts/; fi
+          if [ -d artifacts/downloads/results-api ]; then cp -r artifacts/downloads/results-api/. artifacts/api/; fi
+          if [ -d artifacts/downloads/results-published ]; then cp -r artifacts/downloads/results-published/. artifacts/published/; fi
+          npm run metrics:collect
+      - uses: actions/upload-artifact@v4
+        with:
+          name: combined-metrics
+          path: |
+            artifacts/metrics.json
+            artifacts/history/
+      - run: npm run report:allure
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-allure-report
+          path: allure-report/
